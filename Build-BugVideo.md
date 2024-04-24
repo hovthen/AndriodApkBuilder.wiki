@@ -1,17 +1,16 @@
-# Android 应用自动化构建工作流程
+# BugVideo 自动化构建工作流程
 
 ## 概述
 
-本文档详细介绍了如何设置一个 GitHub Actions 工作流程,以自动化构建和签名 Android 应用程序的过程。通过这个工作流程,开发者可以轻松地生成各种渠道和版本的 APK 包,并将它们作为工作流程输出供下载使用。
+[BV (Bug Video)](https://github.com/aaa1115910/bv) 是一款十分优秀的 [哔哩哔哩](https://www.bilibili.com/) 的第三方 Android TV 应用，使用 Jetpack Compose 开发，支持 Android 5.0+ 设备。
 
-该工作流程用于自动化构建、签名和发布 Android 应用程序。它可以针对不同的构建通道(如 Alpha、Release)和分支(如 main、master、develop)进行构建和发布。该工作流程将在 GitHub Actions 上执行,利用 GitHub 仓库中配置的密钥和工具完成整个构建和发布流程。
+由于都是随心乱写的代码，该应用程序可能无法在中国大陆区域正常使用。本工作流程皆在帮助大家全自动修复该 BUG 并重新构建和签名 BugVideo 应用程序。此外还支持针对不同的构建通道 (如 Alpha、Release) 和自定义存储库分支 (如 main、master、develop) 进行构建。该工作流程将在 GitHub Actions 上执行,利用 GitHub 仓库中配置的密钥和工具完成整个构建流程。
 
 这个工作流程的主要优点包括:
 
-1. 减轻手动构建和签名 APK 的工作量,提高开发效率。
-2. 确保不同环境和渠道的 APK 包都能够及时、可靠地生成。
+1. 减轻手动构建和签名 APK 的繁琐设置,提高构建成功率。
+2. 可以根据需求灵活地配置构建参数,如选择分支、构建通道等。
 3. 工作流程输出清晰,附件下载链接一目了然,方便测试和发布。
-4. 可以根据需求灵活地配置构建参数,如选择分支、构建通道等。
 
 ## 必备知识
 
@@ -24,15 +23,13 @@
 
 2. **Release、Alpha 和 Debug 各版本特点**:
    - Release 版本的 APK 包会进行混淆优化,安装包相对较小。适合正式使用。
-   - Alpha 版本不会进行混淆,安装包相对较大。
+   - Alpha 版本的 APK 包会进行混淆优化,构建时可选择是否进行签名。安装包相对较小。适合早期尝鲜使用。
    - Debug 版本的 APK 包不会进行混淆,安装包相对较大。适合用于调试目的。
    - 对于开发和测试阶段,Alpha 版本和 Debug 版本更有利于 bug 排查。而 Release 版本则更适合最终用户使用。
 
-
-### 在 GitHub 仓库中设置密钥
+### 在 GitHub 仓库中设置机密
 
 参考[官方文档 - 为存储库创建机密](https://docs.github.com/zh/actions/security-guides/using-secrets-in-github-actions#creating-secrets-for-a-repository)
-
 
 若要在 GitHub 上为个人帐户存储库创建机密或变量，你必须是存储库所有者。 若要在 GitHub 上为组织存储库创建机密或变量，你必须拥有 admin 访问权限。 最后，若要通过 REST API 为个人帐户存储库或组织存储库创建机密或变量，你必须拥有协作者访问权限。
 
@@ -52,36 +49,43 @@
 
 ## 前期准备
 
-### 设置仓库
+### 配置工作流程文件
 
-**确保仓库代码结构合理**:
+这个工作流程文件名为 `Build BugVideo.yml`,位于本仓库的 `.github/workflows/` 目录下。
 
-   - 应用主模块位于仓库根目录或指定子目录中。
-   - 代码、资源等文件组织结构清晰。
-   - 存在合理的 Gradle 构建脚本。
+有两种方式可以获取这个工作流程文件:
 
-### **配置 GitHub 仓库密钥**
+1. **Fork 本仓库**:
+   - 点击本仓库右上角的 "Fork" 按钮。这将创建一个本仓库的副本,并存放在你自己的 GitHub 账号下。
+   - 现在,工作流程文件 `Build BugVideo.yml` 就位于你 fork 的仓库中了，位于仓库的 `.github/workflows/` 目录下。
 
-在启动工作流程之前,需要先在 GitHub 仓库中配置以下密钥:
+2. **手动下载工作流程文件**:
+   - 如果你只需要使用工作流程文件,而不需要修改代码仓库本身,你也可以选择手动下载该文件。
+   - 在 GitHub 网页上,找到本仓库中的 `Build BugVideo.yml` 文件,点击查看原始文件,然后复制全部内容，或点击右上方下载按钮。
+   - 将下载的 `Build BugVideo.yml` 文件,手动上传到你自己的 BugVideo 应用程序项目的 `.github/workflows/` 目录下。
 
-   - `SIGNING_PROPERTIES`: 存放应用签名所需的属性文件,包括keystore文件的路径、密码等信息。
-   - `SIGNING_KEY`: 存放应用签名所需的密钥文件,即keystore文件的内容。
-   - `GOOGLE_SERVICES_JSON`: 存放 Google Services 配置文件的内容,即 `google-services.json` 文件。
+### **配置 GitHub 仓库机密**
 
-下面是哪个密钥的详细说明：
+在启动工作流程之前,需要先在 GitHub 仓库中配置以下机密:
+
+- `SIGNING_PROPERTIES`: 存放应用签名所需的属性文件,包括keystore文件的路径、密码等信息。
+- `SIGNING_KEY`: 存放应用签名所需的密钥文件,即 keystore 文件的内容。
+- `GOOGLE_SERVICES_JSON`: 存放 Google Services 配置文件的内容,即 `google-services.json` 文件。
+
+下面是需要配置的几个机密的详细说明：
 
 1. **GOOGLE_SERVICES_JSON**: 
-   - 要获取这个密钥需要的 `google-services.json` 文件内容,需要先在 [Firebase 控制台](https://console.firebase.google.com/)创建一个新的 Android 应用程序。
+   - 要获取这个机密需要的 `google-services.json` 文件内容,需要先在 [Firebase 控制台](https://console.firebase.google.com/) 创建一个新的 Android 应用程序。
    - 在创建应用程序的过程中,你需要输入以下三个包名:
      - `dev.aaa1115910.bv`
      - `dev.aaa1115910.bv.debug`
      - `dev.aaa1115910.bv.r8Test`
    - 创建应用程序后,在应用程序设置中找到并下载 `google-services.json` 文件。
    - 将下载的 `google-services.json` 文件的完整内容复制粘贴到 GitHub 仓库的 `GOOGLE_SERVICES_JSON` 密钥中。
-   - 如何在 GitHub 仓库中设置密钥,可以参考[官方文档](https://docs.github.com/cn/actions/security-guides/encrypted-secrets)。
+   - 如何在 GitHub 仓库中设置机密,可以参考[官方文档](https://docs.github.com/cn/actions/security-guides/encrypted-secrets)。
 
 2. **SIGNING_PROPERTIES**: 
-   - 这个密钥需要包含应用签名所需的信息,通常是一个 `signing.properties` 文件。
+   - 这个机密需要包含应用签名所需的信息,通常是一个 `signing.properties` 文件。
    - `signing.properties` 文件的格式如下:
      ```
      keystore.path=<你的密钥库文件路径>
@@ -90,10 +94,10 @@
      keystore.alias_pwd=<你的密钥别名密码>
      ```
    - 将这个文件的完整内容复制粘贴到 GitHub 仓库的 `SIGNING_PROPERTIES` 密钥中。
-   - 如何在 GitHub 仓库中设置密钥,可以参考[官方文档](https://docs.github.com/cn/actions/security-guides/encrypted-secrets)。
+   - 如何在 GitHub 仓库中设置机密,可以参考[官方文档](https://docs.github.com/cn/actions/security-guides/encrypted-secrets)。
 
 3. **SIGNING_KEY**:
-   - 这个密钥需要包含 `key.jks` 密钥库文件的完整 16 进制字符串内容。
+   - 这个机密需要包含 `key.jks` 密钥库文件的完整 16 进制字符串内容。
    - 要获取这个 16 进制字符串,可以使用以下步骤:
      - 在 Linux 或 macOS 上,打开终端并运行以下命令:
        ```
@@ -111,31 +115,39 @@
        [io.file]::WriteAllBytes("key.b64", [convert]::FromBase64String((Get-Content -Raw key.der)))
        ```
    - 将输出的完整 16 进制字符串复制粘贴到 GitHub 仓库的 `SIGNING_KEY` 密钥中。
-   - 如何在 GitHub 仓库中设置密钥,可以参考[官方文档](https://docs.github.com/cn/actions/security-guides/encrypted-secrets)。
+   - 如何在 GitHub 仓库中设置机密,可以参考[官方文档](https://docs.github.com/cn/actions/security-guides/encrypted-secrets)。
 
-## 工作流程设置
+## 触发工作流程
 
-在触发工作流程时,会出现一个对话框,让你输入以下参数:
+无论你是 Fork 了整个仓库还是手动下载了工作流程文件,接下来的使用步骤是一样的:
+
+- 在 GitHub 仓库页面,找到 "Actions" 选项卡,你应该能看到 "Build BugVideo" 工作流程。
+- 点击 "Run workflow" 按钮,在弹出的对话框中填写需要的参数,如要构建的仓库、分支、构建通道等。
+- 填写完成后,点击 "Run workflow" 按钮,工作流程就会开始自动执行。
+
+通过以上步骤,你就可以利用 GitHub Actions 上的本构建工作流程,快速生成适用于不同环境和渠道的 APK 包了。
+
+在手动触发工作流程时,会出现一个对话框,让你输入以下参数:
 
 1. **`repository`**:
-   - 默认值为 `"aaa1115910/bv"`，这是官方 GitHub 仓库。
+   - 默认值为 `"aaa1115910/bv"`，这是[官方 GitHub 仓库](https://github.com/aaa1115910/bv)。
    - 您也可以填入自己的 GitHub 仓库,但格式必须是 `"<用户名>/<仓库名>"`。例如 `"your-username/your-repo"`。
    - 无论使用默认值还是填写自己的仓库,都必须是 GitHub 上的公开仓库,工作流程才能正常访问和拉取代码。
 2. **`branch`**:
-   - 可选 `"main"`, `"master"`, `"develop"`。
+   - 暂定可选 `"main"`, `"master"`, `"develop"`。
    - `"master"` 和 `"develop"` 是官方仓库中常用的分支名称。
    - `"main"` 分支通常是一些用户 fork 官方仓库后默认使用的分支名称。
    - 无论选择哪个分支,都必须是上述仓库中实际存在的分支,且该分支必须是公开可访问的。
 3. **`channel`**:
    - 可选 `"alpha"`, `"release"`, `"alpha-debug"`, `"release-debug"`。
-   - `"alpha"`: 编译 Lite 渠道和 Default 渠道的 Alpha 版本和 Debug 版本 APK 包。
-   - `"release"`: 编译 Lite 渠道和 Default 渠道的 Release 版本 APK 包。
-   - `"alpha-debug"`: 编译 Lite 渠道和 Default 渠道的 Alpha 版本和 Debug 版本 APK 包。
-   - `"release-debug"`: 编译 Lite 渠道和 Default 渠道的 Release 版本和 Debug 版本 APK 包。
+   - `"alpha"`: 编译 Lite 和 Default 渠道的 Alpha 版本 APK 包。
+   - `"release"`: 编译 Lite 和 Default 渠道的 Release 版本 APK 包。
+   - `"alpha-debug"`: 编译 Lite 和 Default 渠道的 Alpha 和 Debug 版本 APK 包。
+   - `"release-debug"`: 编译 Lite 和 Default 渠道的 Release 和 Debug 版本 APK 包。
 4. **`isSigningApks`**:
    - 是否对 APK 包进行签名。
-   - 如果选择了包含 Release 版本的通道(即 `"release"` 或 `"release-debug"`),该参数会被忽略,始终会对 APK 包进行签名。这是因为 Release 版本必须进行签名才能安装。
-   - 如果选择了仅包含 Alpha 和 Debug 版本的通道(即 `"alpha"` 或 `"alpha-debug"`),如果设置为 `true`(默认值),则会对 Alpha 和 Debug 版本的 APK 包进行签名;如果设置为 `false`，则不会对 Alpha 和 Debug 版本的 APK 包进行签名。
+   - 如果选择了包含 Release 版本的通道 (即 `"release"` 或 `"release-debug"`),该参数会被忽略,始终会对 APK 包进行签名。这是因为 Release 版本必须进行签名才能安装。
+   - 如果选择了不包含 Release 版本的通道 (即 `"alpha"` 或 `"alpha-debug"`),如果设置为 `true`(默认值),则会对 APK 包进行签名;如果设置为 `false`，则不会对 APK 包进行签名。
    - 注意,当需要对 APK 包进行签名时,您必须确保 `SIGNING_PROPERTIES` 和 `SIGNING_KEY` 密钥已经在 GitHub 仓库中正确配置。如果这些密钥未配置或配置不正确,工作流程将无法正常运行。
 5. **`GoogleServicesJson`**:
    - 自定义的 `google-services.json` 文件内容,可选。
@@ -147,7 +159,7 @@
 
 ### 检查基本配置
 
-根据用户输入的参数进行前期检查，以保证运行能够成功，检测是否缺失必须设置的配置项。
+根据用户输入的参数进行前期检查，以保证运行能够成功，检测是否缺失必须设置的机密等配置项。
 
 ### 构建应用安装包
 
@@ -205,8 +217,4 @@
 
 ## 总结
 
-这个自动化构建工作流程大大简化了 Android 应用程序的构建和发布过程。开发者只需要在 GitHub 仓库中设置几个必要的密钥,就可以通过简单的参数配置,快速生成各种环境和渠道的 APK 包。同时,工作流程的输出信息也非常清晰和易于使用。
-
-总的来说,这个工作流程是一个非常有价值的自动化工具,不仅可以提高开发效率,还可以确保构建和发布的质量和一致性。相信对于任何 Android 应用开发团队来说,都是一个非常有用的资产。
-
-该工作流程提供了一种灵活、自动化的方式来构建、签名和发布 Android 应用程序。开发人员只需要在触发工作流程时提供少量参数,就可以快速生成适用于不同环境和渠道的 APK 包
+这个自动化构建工作流程大大简化了 BugVideo 应用程序的构建过程。开发者只需要在 GitHub 仓库中设置几个必要的密钥,就可以通过简单的参数配置,快速生成各种环境和渠道的 APK 包。同时,工作流程的输出信息也非常清晰和易于使用。
