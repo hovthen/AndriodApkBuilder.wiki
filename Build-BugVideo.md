@@ -53,6 +53,8 @@
 
 这个工作流程文件名为 `Build BugVideo.yml`,位于本仓库的 `.github/workflows/` 目录下。
 
+> Build BugVideo - Lite.yml 为该工作流的轻量版本，只会构建 Lite 渠道 APK 应用包。
+
 有两种方式可以获取这个工作流程文件:
 
 1. **Fork 本仓库**:
