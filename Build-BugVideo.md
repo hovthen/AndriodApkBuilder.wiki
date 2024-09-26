@@ -27,25 +27,9 @@
    - Debug 版本的 APK 包不会进行混淆,安装包相对较大。适合用于调试目的。
    - 对于开发和测试阶段,Alpha 版本和 Debug 版本更有利于 bug 排查。而 Release 版本则更适合最终用户使用。
 
-### 在 GitHub 仓库中设置机密
+### 在 GitHub 仓库中设置普通环境变量
 
-参考[官方文档 - 为存储库创建机密](https://docs.github.com/zh/actions/security-guides/using-secrets-in-github-actions#creating-secrets-for-a-repository)
-
-若要在 GitHub 上为个人帐户存储库创建机密或变量，你必须是存储库所有者。 若要在 GitHub 上为组织存储库创建机密或变量，你必须拥有 admin 访问权限。 最后，若要通过 REST API 为个人帐户存储库或组织存储库创建机密或变量，你必须拥有协作者访问权限。
-
-1. 在 GitHub.com 上，导航到存储库的主页。
-2. 在存储库名称下，单击 “设置”。 如果看不到“设置”选项卡，请选择“”下拉菜单，然后单击“设置”********。
-   ![打开存储库设置](https://docs.github.com/assets/cb-28266/mw-1440/images/help/repository/repo-actions-settings.webp)
-3. 存储库标头的屏幕截图，其中显示了选项卡。 “设置”选项卡以深橙色边框突出显示。
-4. 在边栏的“安全性”部分中，选择 机密和变量，然后单击 操作。
-5. 单击“机密”选项卡。
-   ![“Actions 机密和变量”页的屏幕截图](https://docs.github.com/assets/cb-60786/mw-1440/images/help/actions/organization-secrets-tab.webp)
-6. 单击“新建存储库机密”。
-7. 在“名称”字段中，键入机密的名称。
-8. 在“机密”字段中，输入机密的值。
-9. 单击“添加机密”。
-
-如果您的存储库具有环境机密或可以访问上级组织的机密，则这些机密也会在此页面上列出。
+参考[官方文档 - 在个人帐户存储库中配置环境](https://docs.github.com/zh/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment#creating-an-environment)
 
 ## 前期准备
 
@@ -66,18 +50,20 @@
    - 在 GitHub 网页上,找到本仓库中的 `Build BugVideo.yml` 文件,点击查看原始文件,然后复制全部内容，或点击右上方下载按钮。
    - 将下载的 `Build BugVideo.yml` 文件,手动上传到你自己的 BugVideo 应用程序项目的 `.github/workflows/` 目录下。
 
-### **配置 GitHub 仓库机密**
+### **配置 GitHub 仓库普通环境变量**
 
-在启动工作流程之前,需要先在 GitHub 仓库中配置以下机密:
+在启动工作流程之前，需要先在 GitHub 仓库中[创建](https://docs.github.com/zh/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment#creating-an-environment)：`BugVideo`
+
+在 `BugVideo` 环境配置中添加以下普通环境变量:
 
 - `SIGNING_PROPERTIES`: 存放应用签名所需的属性文件,包括keystore文件的路径、密码等信息。
 - `SIGNING_KEY`: 存放应用签名所需的密钥文件,即 keystore 文件的内容。
 - `GOOGLE_SERVICES_JSON`: 存放 Google Services 配置文件的内容,即 `google-services.json` 文件。
 
-下面是需要配置的几个机密的详细说明：
+下面是需要配置的几个普通环境变量的详细说明：
 
 1. **GOOGLE_SERVICES_JSON**: 
-   - 要获取这个机密需要的 `google-services.json` 文件内容,需要先在 [Firebase 控制台](https://console.firebase.google.com/) 创建一个新的 Android 应用程序。
+   - 要获取这个普通环境变量需要的 `google-services.json` 文件内容,需要先在 [Firebase 控制台](https://console.firebase.google.com/) 创建一个新的 Android 应用程序。
    - 在创建应用程序的过程中,你需要输入以下三个包名:
      - `dev.aaa1115910.bv`
      - `dev.aaa1115910.bv.debug`
